@@ -1,4 +1,4 @@
-export const VERSION = 'pilot-test-1';
+export const VERSION = 'pilot-test-2';
 export const ORDERS = [
  ['nsɔ','ngɔ','nba','nta','nkɔ','nkpɔ','ndɔ','nkpa','nda','ngba','nka','nga','npɔ','nla','ngbɔ','npa','nsa','ntɔ','nbɔ','nlɔ'],
  ['nsɔ','nkpɔ','nla','ndɔ','nkpa','ngɔ','ngba','nka','nbɔ','nta','nlɔ','npɔ','nba','nkɔ','nda','ntɔ','ngbɔ','nga','npa','nsa'],
