@@ -1,42 +1,62 @@
 # Ewe speech study
 
-Online recording task: 60 Ewe sentences ("xle ǹCV́ xi eve") in three blocks of 20, with consent, a microphone check and two practice sentences.
+Online recording task built with jsPsych, using the same interface as the Gurune production study. Participants read 60 Ewe sentences ("xle ǹCV́ xi eve") in three parts of 20.
 
 - Live link (real participants): https://eagyasi.github.io/ewe-speech-study/
-- Test link (practice runs; nothing is uploaded, no number is used, recordings can be downloaded as a ZIP): https://eagyasi.github.io/ewe-speech-study/?test
-- Low tone on the initial nasal and high tone on the final vowel.
+- Test link (practice runs; nothing is uploaded and no number is used; the last page plays back every recording and offers the data CSV): https://eagyasi.github.io/ewe-speech-study/?test
+- The initial nasal has a low tone and the final vowel has a high tone.
 - Instruction: **Do not pause between words.**
-- Marked items repeat at the end of the block; all attempts are retained.
+
+## Flow
+
+1. Consent. This is the Gurune wording, with no compensation.
+2. Sex and age range.
+3. Browser check.
+4. Microphone permission.
+5. Instructions.
+6. **Sound check.** The participant reads one sentence, and the recording volume is set from it. The volume stays fixed for the whole study. It is lowered only if the participant starts to get too loud.
+7. Two practice sentences. The participant can listen to each and record it again.
+8. Parts 1–3, with a short rest screen between parts.
+9. Saving, then the participant number.
+
+During each recording a green bar moves with the voice. There is a quiet **Read it again** button for pauses or mistakes. A participant can read a sentence up to 3 times, and only the last reading is saved. If no voice is heard, the participant is asked to read the sentence again.
 
 ## Data collection (live link)
 
-Recordings go to the researcher's Google Drive through DataPipe (pipe.jspsych.org, experiment ID in `config.js`), in the folder DataPipe › this experiment. Each WAV is sent as soon as it is recorded; nothing waits until the end, and everything is also kept in the participant's browser until it has arrived, so a reload or a dropped connection loses nothing.
+Recordings go to the researcher's Google Drive through DataPipe (pipe.jspsych.org). The experiment ID is in `config.js`. Files appear in the folder DataPipe › this experiment. Each WAV is uploaded as soon as it is recorded, and failed uploads are retried.
 
 Files per participant (the 8-character session code links them):
 
 - `START_<session>.csv`: someone agreed to the consent and started.
-- `<session>_<trial>_<item>_a<attempt>.wav`: every attempt, including microphone check, practice, discarded and repeated attempts.
-- `<session>_data_block1.csv`, `_block2.csv`: trial log after each block, in case someone stops early.
-- `<session>_data.csv`: the full trial log (one row per attempt, with keep/repeat decisions and sound-quality columns).
-- `COMPLETE_<E###>_<session>.csv`: the participant finished. Participant numbers (E001, E002, ...) come from DataPipe's sequential condition counter and are given out only after every recording has arrived, so people who quit never use a number. `UNNUMBERED` means DataPipe could not be reached for a number; `recordings_missing` above 0 means the participant chose to finish after repeated upload failures.
+- `<session>_<order>_<trial>_<item>.wav`: one file per sentence, for example `7p36xg45_002_B1_T02_ngO.wav`. Practice and the sound check are not saved.
+- `<session>_data_part1.csv`, `_part2.csv`: the trial log after each part, in case someone stops early.
+- `<session>_data.csv`: the full trial log.
+- `COMPLETE_<E###>_<session>.csv`: the participant finished. It also holds sex, age range, microphone type, sample rate and recording volume.
 
-Your own finished runs on the live link use up a number; use the test link for practice.
+Participant numbers (E001, E002, ...) come from DataPipe's sequential condition counter. A number is given only after every recording has arrived, so people who quit never use one. `UNNUMBERED` means DataPipe could not be reached for a number.
+
+Your own finished runs on the live link use up a number, so use the test link for practice.
 
 ## Recording quality
 
-- **Raw signal.** The browser's echo cancellation, noise suppression and automatic gain are switched off, and no gain or filtering is applied afterwards. The WAV is what the microphone delivered.
-- **Native sample rate.** Recording runs at the microphone's own rate where the browser allows it, so the audio is not resampled.
-- **Margins.** Each file starts with 0.5 s of sound from before Start was pressed and runs 0.4 s past Stop, so a quick tap cannot cut the sentence's edges.
-- **Automatic sound check on every recording** (40 ms frames, same voice test as the Gurune production study):
-  - *no_voice*, *clipped* (distorted) and *low_rate* (below 32 kHz, usually a Bluetooth headset) ask the participant to record again at once; the failed attempt is kept with `repeat_reason = technical: ...`.
-  - *quiet* (loudest frame below -45 dBFS) and *noisy* (speech less than 20 dB above the background) are shown as advice.
-- **Microphone choice** on the microphone-check page, remembered for the session; a Bluetooth or low-rate microphone is flagged before recording.
-- **Level data in the CSV:** `peak_dbfs`, `clipped_samples`, `speech_level_dbfs`, `noise_floor_dbfs`, `snr_db`, `voice_ms`, `issues`, `mic_type`, `preroll_s`, `postroll_s`. The microphone's name is never saved (it can contain a person's name).
+- **WAV, mono 16-bit, at the microphone's own sample rate** where the browser allows it, so the audio is not resampled.
+- The browser's echo cancellation, noise suppression and automatic gain are switched off.
+- **Fixed recording volume** is set by the sound check (Gurune settings: target level 0.12, maximum gain ×20). The volume drops only if a reading comes close to clipping.
+- **Margins.** Each file starts with 0.5 s of sound from before the sentence appeared and runs 0.4 s past Done.
+- **Columns in the CSV:**
+  - Recording: `gain_used`, `level_peak`, `voice_ms`, `heard`, `attempt`, `read_again`.
+  - WAV measures: `wav_peak_dbfs`, `wav_clipped_samples`, `wav_speech_level_dbfs`, `wav_noise_floor_dbfs`, `wav_snr_db`, `wav_sample_rate`.
+  - Microphone: `mic_type`. The microphone's name is never saved, because it can contain a person's name.
 - **ASCII file names:** `O` stands for open o, so `nsO` = nsɔ.
-- The browser is asked to keep the saved session persistently, so it is less likely to be cleared before download.
 
-## Hosting
+## Files
 
-GitHub Pages serves the main branch at its root. All application assets are local; no external JavaScript libraries are required.
+- `index.html`: loads jsPsych 8 from unpkg and the scripts below.
+- `config.js`: settings.
+- `text.js`: all wording.
+- `stimuli.js`: items and the three orders.
+- `wav.js`: WAV recorder.
+- `recorder-worklet.js`: audio capture with the 0.5 s pre-roll.
+- `experiment.js`: the timeline.
 
 For local testing, use an HTTP server and open localhost. Microphone access requires localhost or HTTPS.
