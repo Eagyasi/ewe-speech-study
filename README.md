@@ -1,12 +1,26 @@
 # Ewe speech study
 
-Researcher test version of a 60-sentence Ewe recording task.
+Online recording task: 60 Ewe sentences ("xle ǹCV́ xi eve") in three blocks of 20, with consent, a microphone check and two practice sentences.
 
-- Three fixed blocks of 20 trials, with practice and microphone check.
+- Live link (real participants): https://eagyasi.github.io/ewe-speech-study/
+- Test link (practice runs; nothing is uploaded, no number is used, recordings can be downloaded as a ZIP): https://eagyasi.github.io/ewe-speech-study/?test
 - Low tone on the initial nasal and high tone on the final vowel.
 - Instruction: **Do not pause between words.**
 - Marked items repeat at the end of the block; all attempts are retained.
-- Genuine mono 16-bit PCM WAV capture and ZIP/CSV export.
+
+## Data collection (live link)
+
+Recordings go to the researcher's Google Drive through DataPipe (pipe.jspsych.org, experiment ID in `config.js`), in the folder DataPipe › this experiment. Each WAV is sent as soon as it is recorded; nothing waits until the end, and everything is also kept in the participant's browser until it has arrived, so a reload or a dropped connection loses nothing.
+
+Files per participant (the 8-character session code links them):
+
+- `START_<session>.csv`: someone agreed to the consent and started.
+- `<session>_<trial>_<item>_a<attempt>.wav`: every attempt, including microphone check, practice, discarded and repeated attempts.
+- `<session>_data_block1.csv`, `_block2.csv`: trial log after each block, in case someone stops early.
+- `<session>_data.csv`: the full trial log (one row per attempt, with keep/repeat decisions and sound-quality columns).
+- `COMPLETE_<E###>_<session>.csv`: the participant finished. Participant numbers (E001, E002, ...) come from DataPipe's sequential condition counter and are given out only after every recording has arrived, so people who quit never use a number. `UNNUMBERED` means DataPipe could not be reached for a number; `recordings_missing` above 0 means the participant chose to finish after repeated upload failures.
+
+Your own finished runs on the live link use up a number; use the test link for practice.
 
 ## Recording quality
 
@@ -20,12 +34,6 @@ Researcher test version of a 60-sentence Ewe recording task.
 - **Level data in the CSV:** `peak_dbfs`, `clipped_samples`, `speech_level_dbfs`, `noise_floor_dbfs`, `snr_db`, `voice_ms`, `issues`, `mic_type`, `preroll_s`, `postroll_s`. The microphone's name is never saved (it can contain a person's name).
 - **ASCII file names:** `O` stands for open o, so `nsO` = nsɔ.
 - The browser is asked to keep the saved session persistently, so it is less likely to be cleared before download.
-
-## Data handling
-
-The website does not upload recordings. Audio and progress are saved in IndexedDB on the same device/browser until downloaded or deleted. Browser storage can be cleared or evicted, so download completed sessions. No names, contacts, payment information, credentials or participant recordings are included in this repository.
-
-This is a test version, not a live participant collection system. Approved participant materials, a separate restricted upload service, and real-device testing are needed before remote collection.
 
 ## Hosting
 

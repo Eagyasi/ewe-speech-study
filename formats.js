@@ -5,11 +5,13 @@ export function encodeWav(samples,sampleRate) {
  for(let i=0;i<samples.length;i++){const n=Math.max(-1,Math.min(1,samples[i]));v.setInt16(44+i*2,n<0?n*32768:n*32767,true);}
  return buffer;
 }
-export function csv(rows) {
+// bom: true adds a byte-order mark so Excel reads the IPA correctly. Files
+// sent to DataPipe go without it, so its check finds the trial_type column.
+export function csv(rows,{bom=true}={}) {
  if(!rows.length)return '';
  const keys=[...new Set(rows.flatMap(x=>Object.keys(x)))];
  const q=x=>'"'+String(x??'').replaceAll('"','""')+'"';
- return '\ufeff'+[keys.map(q).join(','),...rows.map(r=>keys.map(k=>q(typeof r[k]==='object'?JSON.stringify(r[k]):r[k])).join(','))].join('\r\n');
+ return (bom?'\ufeff':'')+[keys.map(q).join(','),...rows.map(r=>keys.map(k=>q(typeof r[k]==='object'?JSON.stringify(r[k]):r[k])).join(','))].join('\r\n');
 }
 const crcTable=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0;});
 export function crc32(data) {let c=0xffffffff;for(const b of data)c=crcTable[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0;}
