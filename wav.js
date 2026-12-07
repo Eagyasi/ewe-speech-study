@@ -84,16 +84,24 @@ class WavCapture {
     this.chunks = [];
     this.node.port.onmessage = (e) => {
       if (e.data.type === "preroll" || e.data.type === "samples") this.chunks.push(e.data.data);
+      if (e.data.type === "samples") {
+        this.live += e.data.data.length;
+        if (!this.heardAny) this.heardAny = e.data.data.some((x) => x !== 0);
+      }
       if (e.data.type === "stopped" && this.finish) { this.finish(); this.finish = null; }
     };
   }
   start() {
-    if (this.ctx.state === "suspended") this.ctx.resume();
+    if (this.ctx.state !== "running") this.ctx.resume().catch(() => {});   // otherwise resumed on the next tap
     this.chunks = [];
+    this.live = 0;
+    this.heardAny = false;
+    this.t0 = performance.now();
     this.node.port.postMessage("start");
   }
   async stop() {
     await new Promise((r) => setTimeout(r, POST_ROLL_S * 1000));
+    const expected = (performance.now() - this.t0) / 1000;
     await new Promise((resolve) => {
       const timer = setTimeout(resolve, 3000);
       this.finish = () => { clearTimeout(timer); resolve(); };
@@ -103,6 +111,11 @@ class WavCapture {
     const samples = new Float32Array(size);
     let i = 0;
     for (const c of this.chunks) { samples.set(c, i); i += c.length; }
+    // An alarm, a call or another app can take the phone's sound away. The
+    // audio engine then stops (too few samples arrive) or the microphone is
+    // muted (only exact zeros arrive). Either way the recording is not usable.
+    const captured = this.live / this.ctx.sampleRate;
+    this.problem = expected > 1 && captured < 0.7 * expected ? "audio_stopped" : (this.heardAny ? "" : "silent_input");
     return samples;
   }
 }
@@ -124,14 +137,18 @@ class WavRecorder extends EventTarget {
     if (this.state === "inactive") return;
     this.state = "inactive";
     const capture = WavRecorder.capture;
-    capture.stop().then((samples) => {
+    // The plugin waits for these two events, so they are always sent, even
+    // when the recording failed.
+    const send = (samples) => {
       const rate = capture.ctx.sampleRate;
       WavRecorder.lastMetrics = analyseWav(samples, rate);
+      WavRecorder.lastProblem = capture.problem || "";
       const ev = new Event("dataavailable");
       ev.data = new Blob([encodeWav(samples, rate)], { type: "audio/wav" });
       this.dispatchEvent(ev);
       this.dispatchEvent(new Event("stop"));
-    });
+    };
+    capture.stop().then(send, () => { capture.problem = "audio_stopped"; send(new Float32Array(0)); });
   }
   pause() {}
   resume() {}
@@ -139,6 +156,7 @@ class WavRecorder extends EventTarget {
 }
 WavRecorder.capture = null;
 WavRecorder.lastMetrics = null;
+WavRecorder.lastProblem = "";
 
 // An audio context at the microphone's own sample rate when the browser
 // allows it, so the sound is not resampled.

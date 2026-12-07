@@ -19,6 +19,14 @@ Online recording task built with jsPsych, using the same interface as the Gurune
 8. Parts 1–3, with a short rest screen between parts.
 9. Saving, then the participant number.
 
+**Interruptions (phones).** A call, alarm or notification sound can take the sound away from the page. When that happens:
+- The audio engine stops, or the microphone is muted or switched off.
+- The recording in progress is ended at once.
+- A screen says the recording was interrupted. The participant's tap on Continue restarts the sound, reopening the microphone if needed.
+- The same sentence is read again, at the same recording volume.
+
+The interrupted reading is logged with `interrupted` = the reason and `kept` = false, and the COMPLETE file counts the `interruptions`. The microphone page asks phone users to turn on Do Not Disturb.
+
 During each recording a green bar moves with the voice. There is a quiet **Read it again** button for pauses or mistakes. A participant can read a sentence up to 3 times, and only the last reading is saved. If no voice is heard, the participant is asked to read the sentence again.
 
 ## Data collection (live link)
@@ -44,7 +52,7 @@ Your own finished runs on the live link use up a number, so use the test link fo
 - **Fixed recording volume** is set by the sound check (Gurune settings: target level 0.12, maximum gain ×20). The volume drops only if a reading comes close to clipping.
 - **Margins.** Each file starts with 0.5 s of sound from before the sentence appeared and runs 0.4 s past Done.
 - **Columns in the CSV:**
-  - Recording: `gain_used`, `level_peak`, `voice_ms`, `heard`, `attempt`, `read_again`.
+  - Recording: `gain_used`, `level_peak`, `voice_ms`, `heard`, `attempt`, `read_again`, `interrupted`.
   - WAV measures: `wav_peak_dbfs`, `wav_clipped_samples`, `wav_speech_level_dbfs`, `wav_noise_floor_dbfs`, `wav_snr_db`, `wav_sample_rate`.
   - Microphone: `mic_type`. The microphone's name is never saved, because it can contain a person's name.
 - **ASCII file names:** `O` stands for open o, so `nsO` = nsɔ.

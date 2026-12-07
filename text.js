@@ -27,6 +27,7 @@ const TEXT = {
     "<p>This study records your voice.</p>" +
     "<p>Please find a quiet place. Hold the phone or sit about a hand's length from the microphone.</p>" +
     "<p>Please do not use Bluetooth earphones: use the phone's or computer's own microphone, or a wired one.</p>" +
+    "<p>On a phone, please turn on <b>Do Not Disturb</b> so calls, alarms and messages do not interrupt the recording.</p>" +
     "<p>When your device asks for the microphone, choose <b>Allow</b>.</p>",
   mic_button: "Turn on microphone",
   mic_wait: "Waiting for the microphone…",
@@ -70,6 +71,14 @@ const TEXT = {
   read_again: "Read it again",
   empty_html: "<p>We did not hear you.</p><p>Please read it again.</p>",
   empty_button: "Read it again",
+  interrupted_html:
+    "<p>The recording was interrupted (for example by a call, an alarm or a message).</p>" +
+    "<p>Tap <b>Continue</b>, then read the sentence again.</p>",
+  interrupted_button: "Continue",
+  interrupted_again_html:
+    "<p>The microphone is still not working.</p>" +
+    "<p>Close any call, alarm or app that is using sound, then tap <b>Try again</b>.</p>",
+  interrupted_retry: "Try again",
 
   recording: "recording",
   done: "Done",

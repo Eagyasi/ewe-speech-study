@@ -89,7 +89,8 @@
   // The browser's echo cancellation, noise suppression and automatic gain
   // are switched off because they distort speech for acoustic analysis.
   // microphone -> volume (gain) -> level meter and WAV recorder.
-  const mic = { ok: false, info: {}, stream: null, ctx: null, gain: null, analyser: null, heard: true };
+  const mic = { ok: false, info: {}, stream: null, ctx: null, source: null, gain: null, analyser: null, heard: true };
+  const MIC_CONSTRAINTS = { audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } };
 
   // Each recording gets a brand-new recorder object, as in the Gurune study.
   function newRecorder() {
@@ -100,9 +101,7 @@
   }
 
   async function openMic() {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 }
-    });
+    const stream = await navigator.mediaDevices.getUserMedia(MIC_CONSTRAINTS);
     const track = stream.getAudioTracks()[0];
     const { ctx, source } = await makeAudioContext(stream);
     await ctx.audioWorklet.addModule("recorder-worklet.js");
@@ -112,9 +111,13 @@
     source.connect(gain);
     gain.connect(analyser);
     WavRecorder.capture = new WavCapture(ctx, gain);
-    if (ctx.state === "suspended") ctx.resume();
-    document.addEventListener("click", () => { if (ctx.state === "suspended") ctx.resume(); }, true);
-    mic.stream = stream; mic.ctx = ctx; mic.gain = gain; mic.analyser = analyser;
+    if (ctx.state !== "running") ctx.resume().catch(() => {});
+    // Phones only let sound restart after a tap, so every tap tries.
+    document.addEventListener("click", () => { if (ctx.state !== "running") ctx.resume().catch(() => {}); }, true);
+    ctx.addEventListener("statechange", () => { if (ctx.state !== "running") interrupt("audio_" + ctx.state); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) interrupt("page_hidden"); });
+    mic.stream = stream; mic.ctx = ctx; mic.source = source; mic.gain = gain; mic.analyser = analyser;
+    watchTrack(track);
     newRecorder();
     const s = track.getSettings();
     mic.info = {
@@ -127,6 +130,80 @@
     };
     jsPsych.data.addProperties({ mic_type: mic.info.mic_type, recording_sample_rate: ctx.sampleRate });
   }
+
+  // ------------------------------------------------------- interruptions
+  // On a phone, an alarm, a call or a notification sound can take the sound
+  // away from the page: the audio stops or the microphone is muted, and it
+  // does not come back by itself. When that happens during a sentence, the
+  // recording is ended at once. Before the next recording a screen asks the
+  // participant to tap Continue; that tap restarts the sound (and reopens
+  // the microphone if needed), and the same sentence is read again.
+  let recordingNow = false;
+  let interruptedBy = "";
+  let interruptions = 0;
+
+  function watchTrack(track) {
+    track.addEventListener("mute", () => interrupt("mic_muted"));
+    track.addEventListener("ended", () => interrupt("mic_ended"));
+  }
+
+  function interrupt(reason) {
+    if (!recordingNow || interruptedBy) return;
+    interruptedBy = reason;
+    const done = document.getElementById("finish-trial");
+    if (done) done.click();
+  }
+
+  function micHealthy() {
+    const track = mic.stream && mic.stream.getAudioTracks()[0];
+    return !!(mic.ctx && mic.ctx.state === "running" && track && track.readyState === "live" && !track.muted);
+  }
+
+  async function repairMic() {
+    try { if (mic.ctx.state !== "running") await mic.ctx.resume(); } catch (e) { /* tried below */ }
+    await sleep(400);
+    if (micHealthy()) return true;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia(MIC_CONSTRAINTS);
+      const source = mic.ctx.createMediaStreamSource(stream);
+      try { mic.source.disconnect(); } catch (e) { /* already gone */ }
+      mic.stream.getTracks().forEach((t) => t.stop());
+      source.connect(mic.gain);
+      mic.stream = stream; mic.source = source;
+      watchTrack(stream.getAudioTracks()[0]);
+      if (mic.ctx.state !== "running") await mic.ctx.resume();
+      await sleep(400);
+    } catch (e) { /* still broken: the screen is shown again */ }
+    return micHealthy();
+  }
+
+  // Shown before a recording when the sound was interrupted or is not working.
+  let needRepair = false;
+  let repairTries = 0;
+  const interruptScreen = {
+    timeline: [
+      {
+        type: jsPsychHtmlButtonResponse,
+        stimulus: () => (repairTries ? TEXT.interrupted_again_html : TEXT.interrupted_html),
+        choices: () => [repairTries ? TEXT.interrupted_retry : TEXT.interrupted_button],
+        data: { phase: "interrupted" }
+      },
+      {
+        type: jsPsychCallFunction,
+        async: true,
+        func: (done) => {
+          jsPsych.getDisplayElement().innerHTML = `<p>${TEXT.mic_wait}</p>`;
+          repairMic().then((ok) => {
+            repairTries = ok ? 0 : repairTries + 1;
+            if (ok) needRepair = false;
+            done({ phase: "mic_restart", mic_restarted: ok });
+          });
+        }
+      }
+    ],
+    conditional_function: () => needRepair || !micHealthy(),
+    loop_function: () => !micHealthy()
+  };
 
   // Loudness meter: watches the signal while a sentence is being recorded,
   // and moves the level bar on the screen.
@@ -250,6 +327,7 @@
   let emptyRun = 0;
   function recordTrial(t) {
     let attempt = 0;
+    let breaks = 0;
     let empties = 0;
     let again = false;
     let showEmpty = false;
@@ -261,10 +339,30 @@
       done_button_label: TEXT.done,
       post_trial_gap: CONFIG.GAP_MS,
       data: Object.assign({ phase: "recording" }, t),
-      on_start: () => { attempt += 1; readAgain = false; newRecorder(); },
+      on_start: () => { attempt += 1; readAgain = false; interruptedBy = ""; recordingNow = true; newRecorder(); },
       on_load: meterStart,
       on_finish: (data) => {
+        recordingNow = false;
         const level = meterStop();
+        // Interrupted (alarm, call, another app): this reading does not count.
+        // After three interruptions on one sentence it is kept as it is, so
+        // nobody gets stuck.
+        const broken = interruptedBy || WavRecorder.lastProblem || (micHealthy() ? "" : "audio_not_running");
+        if (broken && breaks < 3) {
+          breaks += 1;
+          interruptions += 1;
+          Object.assign(data, WavRecorder.lastMetrics || {});
+          data.attempt = attempt;
+          data.interrupted = broken;
+          data.kept = false;
+          data.response = null;
+          attempt -= 1;
+          needRepair = true;
+          again = true;
+          showEmpty = false;
+          return;
+        }
+        data.interrupted = broken || "";
         const voice = mic.analyser ? voiceMs(level) : null;
         const heard = voice === null ? null : voice >= CONFIG.MIN_VOICE_MS;
         data.level_peak = mic.analyser ? round3(level.peak) : null;
@@ -293,6 +391,7 @@
     };
     return {
       timeline: [
+        interruptScreen,
         trial,
         { timeline: [button(TEXT.empty_html, TEXT.empty_button)], conditional_function: () => again && showEmpty }
       ],
@@ -432,6 +531,7 @@
         mic_type: mic.info.mic_type,
         recording_sample_rate: mic.info.recording_sample_rate,
         mic_gain: mic.gain ? round3(mic.gain.gain.value) : "",
+        interruptions: interruptions,
         sex: about.sex,
         age_range: about.age_range
       };
@@ -547,9 +647,10 @@
     timeline.push(micLoop);
     timeline.push(markStart);
     timeline.push(button(TEXT.instructions_html, TEXT.instructions_button));
+    timeline.push(interruptScreen);
     timeline.push(soundCheck);
     timeline.push(button(TEXT.practice_intro_html, TEXT.practice_button));
-    PRACTICE_ITEMS.forEach((item) => timeline.push(practiceTrial(item)));
+    PRACTICE_ITEMS.forEach((item) => { timeline.push(interruptScreen); timeline.push(practiceTrial(item)); });
 
     // Each part starts with its own screen. From Part 2 on, that screen is
     // also the rest between parts.
