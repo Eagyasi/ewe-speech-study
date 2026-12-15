@@ -1,15 +1,33 @@
 // Everything the participant reads. Translate the text between the quotes.
 // Keep the words in {curly brackets} as they are: they are filled in automatically.
 const TEXT = {
-  // The Gurune study's consent text, adapted to Ewe, without the compensation sentences.
+  // Simplified from the UWM IRB consent form ("Consent form_REV2.docx",
+  // Dissertation Proposal folder). No payment or extra credit in this study.
   consent_html:
-    "<h2>Ewe production study</h2>" +
-    "<p>You are invited to participate in a speech production research study. During this session, you will be asked to read short sentences and record your voice via your microphone.</p>" +
-    "<p>Your audio recordings will be de-identified, and no personal information will be linked to them. All data are stored securely and kept strictly confidential. Participation carries no known risks.</p>" +
-    "<p>Participation is completely voluntary—you may withdraw at any time by closing your browser.</p>" +
-    "<p>The study takes about 15 to 20 minutes.</p>" +
-    "<p><b>Please continue only if you are a native speaker of Ewe and can read simple sentences.</b></p>" +
-    "<p>By clicking \"I Agree,\" you confirm that you are at least 18 years old and consent to participate and have your voice recorded.</p>",
+    "<div class='consent'>" +
+    "<p class='note'>University of Wisconsin – Milwaukee<br>This consent form has been approved by the IRB for a one-year period.</p>" +
+    "<h2>Consent to participate in research</h2>" +
+    "<p><b>Study title:</b> Perception and production of spoken language<br>" +
+    "<b>Principal Investigator:</b> Anne Pycha, Ph.D., Department of Linguistics, UWM</p>" +
+    "<h3>What you will do</h3>" +
+    "<p>You will answer two short questions about yourself (sex and age range). Then you will read short Ewe sentences aloud while your voice is recorded through your device's microphone. Please sit in a quiet place. The session takes about 30 minutes, and you may rest between parts. Up to 500 people take part in this research.</p>" +
+    "<p>Your participation is completely voluntary. You do not have to take part if you do not want to.</p>" +
+    "<h3>Risks</h3>" +
+    "<p>Some possible risks are boredom and fatigue, as in ordinary daily activities. There are no other known risks.</p>" +
+    "<h3>Benefits</h3>" +
+    "<p>You will not be paid for taking part. You will gain firsthand experience of a linguistic experiment, and your recordings will contribute to the linguistic description and understanding of Ewe.</p>" +
+    "<h3>Costs</h3>" +
+    "<p>Taking part costs you nothing.</p>" +
+    "<h3>Confidentiality</h3>" +
+    "<p>All information collected about you will be kept confidential to the extent permitted by law. Your name is not collected; your recordings are stored under a code number. Results are reported as a group or under a code, and you will not be identified personally. Only the research team has access to the data, although the UWM Institutional Review Board or federal agencies such as the Office for Human Research Protections may review the study's records. Information that could identify you will be destroyed after the study. Non-identifiable data may be kept to check the reported results and may be used in future studies.</p>" +
+    "<h3>Stopping</h3>" +
+    "<p>You may stop at any time, for any reason and without penalty, by closing this page. Stopping has no effect on your relationship with the researchers. Recordings made before you stop will be used in the research.</p>" +
+    "<h3>Questions</h3>" +
+    "<p>About the study, or to withdraw: Anne Pycha, Department of Linguistics, University of Wisconsin–Milwaukee, Johnston Hall 124, P.O. Box 413, Milwaukee, WI 53201, pycha@uwm.edu.</p>" +
+    "<p>About your rights as a research participant, or to make a complaint: Institutional Review Board, Human Research Protection Program, Department of University Safety and Assurances, University of Wisconsin–Milwaukee, P.O. Box 413, Milwaukee, WI 53201, (414) 229-3173. The IRB may ask your name, but all complaints are kept in confidence.</p>" +
+    "<p><b>Please continue only if you are a native speaker of Ewe, can read simple sentences, and are 18 years of age or older.</b></p>" +
+    "<p>By clicking \"I Agree,\" you confirm that you have read this form and are 18 years of age or older, and you agree to take part in this study and to have your voice audio-recorded and used in the research. You are not giving up any of your legal rights.</p>" +
+    "</div>",
   consent_button: "I Agree",
   test_note: "<p class='bad'>Test mode: nothing is uploaded and no participant number is used.</p>",
 

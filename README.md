@@ -1,6 +1,6 @@
 # Ewe speech study
 
-Online recording task built with jsPsych, using the same interface as the Gurune production study. Participants read 60 Ewe sentences ("xle ǹCV́ xi eve") in three parts of 20.
+Online recording task built with jsPsych, using the same interface as the Gurune production study. Participants read 114 Ewe sentences ("xle NCV́ xi eve") in three parts of 38. Each part has the same 38 items in a different fixed order: 19 nasal + consonant combinations, each with *a* and with *ɔ*. The nasal is written n, m or ŋ (for example ǹkpá, m̀kpá, ŋ̀kpá). The list and orders come from `Nasal + Root Pilot - Recording Sheet.docx` (Dissertation Proposal › Experimental Designs). The fillers nfa and nfɔ have not yet been checked by a native speaker.
 
 - Live link (real participants): https://eagyasi.github.io/ewe-speech-study/
 - Test link (practice runs; nothing is uploaded and no number is used; the last page plays back every recording and offers the data CSV): https://eagyasi.github.io/ewe-speech-study/?test
@@ -9,7 +9,7 @@ Online recording task built with jsPsych, using the same interface as the Gurune
 
 ## Flow
 
-1. Consent. This is the Gurune wording, with no compensation.
+1. Consent. This is the UWM IRB consent form (`Consent form_REV2.docx`), simplified for an online study, with no payment or extra credit.
 2. Sex and age range.
 3. Browser check.
 4. Microphone permission.
@@ -55,7 +55,8 @@ Your own finished runs on the live link use up a number, so use the test link fo
   - Recording: `gain_used`, `level_peak`, `voice_ms`, `heard`, `attempt`, `read_again`, `interrupted`.
   - WAV measures: `wav_peak_dbfs`, `wav_clipped_samples`, `wav_speech_level_dbfs`, `wav_noise_floor_dbfs`, `wav_snr_db`, `wav_sample_rate`.
   - Microphone: `mic_type`. The microphone's name is never saved, because it can contain a person's name.
-- **ASCII file names:** `O` stands for open o, so `nsO` = nsɔ.
+- **ASCII file names:** `O` stands for open o and `N` for ŋ, so `nsO` = nsɔ and `NkpO` = ŋkpɔ.
+- **Item columns in the CSV:** `raw`, `nasal` (n, m or ŋ), `consonant`, `vowel`, `role` (test, labial_control, alveolar_control, velar_control, filler), `block`, `position`, `trial_id`.
 
 ## Files
 

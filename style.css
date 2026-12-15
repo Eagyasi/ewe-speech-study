@@ -22,3 +22,10 @@ input[type="text"] { font-size: 22px; padding: 8px; }
 .level { max-width: 300px; height: 8px; margin: 12px auto 4px; background: #eee; border-radius: 4px; overflow: hidden; }
 .level-fill { height: 100%; width: 0; background: #238b74; transition: width 60ms linear; }
 .again { font: inherit; font-size: 16px; background: none; border: 0; color: #555; text-decoration: underline; cursor: pointer; padding: 8px; margin-top: 2vh; }
+
+/* IRB consent page: long text, read left-aligned. */
+.consent { text-align: left; max-width: 680px; margin: 0 auto; }
+.consent h2 { text-align: center; }
+.consent h3 { font-size: 1.05em; margin: 1.2em 0 0.3em; }
+.consent p { margin: 0.4em 0 0.8em; line-height: 1.45; }
+.consent .note { text-align: center; }

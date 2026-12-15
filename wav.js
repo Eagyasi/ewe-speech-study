@@ -66,9 +66,9 @@ function micType(label) {
   return "other";
 }
 
-// ASCII file names: ɔ becomes O and ɛ becomes E.
+// ASCII file names: ɔ becomes O, ɛ becomes E and ŋ becomes N.
 function asciiItem(raw) {
-  return String(raw).replace(/ɔ/g, "O").replace(/ɛ/g, "E").normalize("NFD").replace(/[^\x20-\x7e]/g, "");
+  return String(raw).replace(/ɔ/g, "O").replace(/ɛ/g, "E").replace(/ŋ/g, "N").normalize("NFD").replace(/[^\x20-\x7e]/g, "");
 }
 
 // One capture node per session, fed by the volume (gain) node.
