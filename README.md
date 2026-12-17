@@ -56,7 +56,11 @@ Your own finished runs on the live link use up a number, so use the test link fo
   - WAV measures: `wav_peak_dbfs`, `wav_clipped_samples`, `wav_speech_level_dbfs`, `wav_noise_floor_dbfs`, `wav_snr_db`, `wav_sample_rate`.
   - Microphone: `mic_type`. The microphone's name is never saved, because it can contain a person's name.
 - **ASCII file names:** `O` stands for open o and `N` for ŋ, so `nsO` = nsɔ and `NkpO` = ŋkpɔ.
-- **Item columns in the CSV:** `raw`, `nasal` (n, m or ŋ), `consonant`, `vowel`, `role` (test, labial_control, alveolar_control, velar_control, filler), `block`, `position`, `trial_id`.
+- **Item columns in the CSV:**
+  - Orthography: `raw` (spelling without tones, e.g. ŋkpa), `display` (as shown, with tones, e.g. ŋ̀kpá), `nasal` (n, m or ŋ), `consonant` (e.g. kp), `vowel`.
+  - Phonemic value (IPA): `ipa` (whole item with tones, e.g. ŋ̀k͡pá), `nasal_ipa`, `consonant_ipa` (k͡p, ɡ͡b, ɡ …), `vowel_ipa`, `tone` (L.H). The nasal is coded as the sound its letter stands for (n = /n/, m = /m/, ŋ = /ŋ/).
+  - Features: `nasal_place`, `consonant_place` (labial, alveolar, velar, labial-velar, labiodental), `consonant_voicing`, `consonant_manner` (stop, fricative, lateral), `nasal_match` (yes = same place; partial = m or ŋ before kp/gb, or m before f; no).
+  - Design: `role` (test, labial_control, alveolar_control, velar_control, filler), `block`, `position`, `trial_id`.
 
 ## Files
 
