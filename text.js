@@ -24,7 +24,7 @@ const TEXT = {
     "<h3>Stopping</h3>" +
     "<p>You may stop at any time, for any reason and without penalty, by closing this page. Stopping has no effect on your relationship with the researchers. Recordings made before you stop will be used in the research.</p>" +
     "<h3>Questions</h3>" +
-    "<p>About the study, or to withdraw: Anne Pycha, Department of Linguistics, University of Wisconsin–Milwaukee, Johnston Hall 124, P.O. Box 413, Milwaukee, WI 53201, pycha@uwm.edu.</p>" +
+    "<p>About the study, or to withdraw: Anne Pycha, Department of Linguistics, University of Wisconsin–Milwaukee, Johnston Hall 124, P.O. Box 413, Milwaukee, WI 53201, pycha@uwm.edu; or Emmanuel Appiah Gyasi, eagyasi@uwm.edu.</p>" +
     "<p>About your rights as a research participant, or to make a complaint: Institutional Review Board, Human Research Protection Program, Department of University Safety and Assurances, University of Wisconsin–Milwaukee, P.O. Box 413, Milwaukee, WI 53201, (414) 229-3173. The IRB may ask your name, but all complaints are kept in confidence.</p>" +
     "<p><b>Please continue only if you are a native speaker of Ewe, can read simple sentences, and are 18 years of age or older.</b></p>" +
     "<p>By clicking \"I Agree,\" you confirm that you have read this form and are 18 years of age or older, and you agree to take part in this study and to have your voice audio-recorded and used in the research. You are not giving up any of your legal rights.</p>" +
