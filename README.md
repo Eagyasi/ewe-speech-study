@@ -58,7 +58,11 @@ Your own finished runs on the live link use up a number, so use the test link fo
 - **ASCII file names:** `O` stands for open o and `N` for ŋ, so `nsO` = nsɔ and `NkpO` = ŋkpɔ.
 - **Item columns in the CSV:**
   - Orthography: `raw` (spelling without tones, e.g. ŋkpa), `display` (as shown, with tones, e.g. ŋ̀kpá), `nasal` (n, m or ŋ), `consonant` (e.g. kp), `vowel`.
-  - Phonemic value (IPA): `ipa` (whole item with tones, e.g. ŋ̀k͡pá), `nasal_ipa`, `consonant_ipa` (k͡p, ɡ͡b, ɡ …), `vowel_ipa`, `tone` (L.H). The nasal is coded as the sound its letter stands for (n = /n/, m = /m/, ŋ = /ŋ/).
+  - Phonemic value (IPA), two ways:
+    - `ipa_written`, `nasal_written_ipa`: the nasal as its letter reads (ǹkpá = /ǹk͡pá/).
+    - `ipa_homorganic`, `nasal_homorganic_ipa`: the nasal takes the place of the next consonant (ǹpá = /m̀pá/, ǹkpá = /ŋ͡m̀k͡pá/, ǹká = /ŋ̀ká/, ǹfá = /ɱ̀fá/).
+    - `consonant_ipa` (k͡p, ɡ͡b, ɡ …), `vowel_ipa`, `tone` (L.H).
+  - What each speaker actually produced is not known to the app; it is coded afterwards from the recordings.
   - Features: `nasal_place`, `consonant_place` (labial, alveolar, velar, labial-velar, labiodental), `consonant_voicing`, `consonant_manner` (stop, fricative, lateral), `nasal_match` (yes = same place; partial = m or ŋ before kp/gb, or m before f; no).
   - Design: `role` (test, labial_control, alveolar_control, velar_control, filler), `block`, `position`, `trial_id`.
 

@@ -30,8 +30,10 @@ const ROLES = { kp: "test", gb: "test", p: "labial_control", b: "labial_control"
   t: "alveolar_control", d: "alveolar_control", k: "velar_control", g: "velar_control" };
 
 // Phonemic coding. Orthography: raw (no tones) and display (with tones).
-// Phonemic value: IPA for each part and for the whole item. The nasal is coded
-// as the sound its letter stands for (n = /n/, m = /m/, ŋ = /ŋ/).
+// Phonemic value, two ways: ipa_written codes the nasal as the sound its letter
+// stands for (n = /n/); ipa_homorganic gives the nasal the place of the next
+// consonant (ǹpá = /m̀pá/, ǹkpá = /ŋ͡m̀k͡pá/). What each speaker actually said is
+// coded later from the recordings.
 const NASALS = {
   n: { ipa: "n", place: "alveolar" },
   m: { ipa: "m", place: "labial" },
@@ -50,6 +52,8 @@ const CONSONANTS = {
   s:  { ipa: "s",   place: "alveolar",     voicing: "voiceless", manner: "fricative" },
   l:  { ipa: "l",   place: "alveolar",     voicing: "voiced",    manner: "lateral" }
 };
+// The nasal with the place of the following consonant.
+const HOMORGANIC = { labial: "m", alveolar: "n", velar: "ŋ", "labial-velar": "ŋ\u0361m", labiodental: "\u0271" };
 const VOWELS = { a: "a", "ɔ": "ɔ" };
 
 // Does the written nasal share the place of the consonant? Before kp/gb,
@@ -68,8 +72,10 @@ function makeItem(raw) {
   if (!N || !C || !V) throw new Error("Unknown stimulus: " + raw);
   return {
     raw: raw, display: display, nasal: nasal, consonant: consonant, vowel: vowel,
-    ipa: (N.ipa + "\u0300" + C.ipa + V + "\u0301").normalize("NFC"),
-    nasal_ipa: N.ipa, consonant_ipa: C.ipa, vowel_ipa: V, tone: "L.H",
+    ipa_written: (N.ipa + "\u0300" + C.ipa + V + "\u0301").normalize("NFC"),
+    ipa_homorganic: (HOMORGANIC[C.place] + "\u0300" + C.ipa + V + "\u0301").normalize("NFC"),
+    nasal_written_ipa: N.ipa, nasal_homorganic_ipa: HOMORGANIC[C.place],
+    consonant_ipa: C.ipa, vowel_ipa: V, tone: "L.H",
     nasal_place: N.place, consonant_place: C.place,
     consonant_voicing: C.voicing, consonant_manner: C.manner,
     nasal_match: nasalMatch(N.place, C.place),
