@@ -1,6 +1,8 @@
 # Ewe speech study
 
-Online recording task built with jsPsych, using the same interface as the Gurune production study. Participants read 114 Ewe sentences ("xle NCV́ xi eve") in three parts of 38. Each part has the same 38 items in a different fixed order: 19 nasal + consonant combinations, each with *a* and with *ɔ*. The nasal is written n, m or ŋ (for example ǹkpá, m̀kpá, ŋ̀kpá). The list and orders come from `Nasal + Root Pilot - Recording Sheet.docx` (Dissertation Proposal › Experimental Designs). The fillers nfa and nfɔ have not yet been checked by a native speaker.
+Online recording task built with jsPsych, using the same interface as the Gurune production study. Participants read 114 Ewe sentences ("xle NCV́ xi eve") in three parts of 38. Each part has the same 38 items: 19 nasal + consonant combinations, each with *a* and with *ɔ*. The nasal is written n, m or ŋ (for example ǹkpá, m̀kpá, ŋ̀kpá). The items come from `Nasal + Root Pilot - Recording Sheet.docx` (Dissertation Proposal › Experimental Designs). The fillers nfa and nfɔ have not yet been checked by a native speaker.
+
+**Orders.** Every participant gets a new random order, and each of the three parts is shuffled separately. In every order the same consonant never comes twice in a row, and two test items (kp, gb) are never back to back, including across the break between parts. The order comes from a random seed that is saved as `order_seed` in the data, START and COMPLETE files, so any participant's order can be rebuilt. Adding `?seed=12345` to the link (with `?test`) shows the order for that seed.
 
 - Live link (real participants): https://eagyasi.github.io/ewe-speech-study/
 - Test link (practice runs; nothing is uploaded and no number is used; the last page plays back every recording and offers the data CSV): https://eagyasi.github.io/ewe-speech-study/?test
@@ -64,14 +66,14 @@ Your own finished runs on the live link use up a number, so use the test link fo
     - `consonant_ipa` (k͡p, ɡ͡b, ɡ …), `vowel_ipa`, `tone` (L.H).
   - What each speaker actually produced is not known to the app; it is coded afterwards from the recordings.
   - Features: `nasal_place`, `consonant_place` (labial, alveolar, velar, labial-velar, labiodental), `consonant_voicing`, `consonant_manner` (stop, fricative, lateral), `nasal_match` (yes = same place; partial = m or ŋ before kp/gb, or m before f; no).
-  - Design: `role` (test, labial_control, alveolar_control, velar_control, filler), `block`, `position`, `trial_id`.
+  - Design: `role` (test, labial_control, alveolar_control, velar_control, filler), `block`, `position`, `trial_id` (part and position in that participant's order), `order_seed`.
 
 ## Files
 
 - `index.html`: loads jsPsych 8 from unpkg and the scripts below.
 - `config.js`: settings.
 - `text.js`: all wording.
-- `stimuli.js`: items and the three orders.
+- `stimuli.js`: items, coding and the random orders.
 - `wav.js`: WAV recorder.
 - `recorder-worklet.js`: audio capture with the 0.5 s pre-roll.
 - `experiment.js`: the timeline.

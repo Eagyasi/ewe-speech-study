@@ -1,7 +1,7 @@
 // Ewe production study. Built from the Gurune production study: same pages,
 // same sound check and loudness guard, same uploads and participant numbers.
-// The differences: WAV recordings (wav.js), Ewe sentences in three fixed
-// blocks, no invitation codes, no payment, a "Read it again" button, and a
+// The differences: WAV recordings (wav.js), Ewe sentences in three
+// blocks (new random order per participant), no invitation codes, no payment, a "Read it again" button, and a
 // level bar that moves while the microphone hears sound.
 (function () {
   "use strict";
@@ -523,6 +523,7 @@
         started: started,
         completed: new Date().toISOString(),
         version: VERSION,
+        order_seed: ORDER_SEED,
         expected_recordings: TOTAL,
         recordings_sent: TEST_MODE ? kept.length : sentAudio,
         browser: device.browser,
@@ -556,6 +557,7 @@
           session: session,
           started: started,
           version: VERSION,
+          order_seed: ORDER_SEED,
           expected_recordings: TOTAL,
           browser: device.browser,
           os: device.os,

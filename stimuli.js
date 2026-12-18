@@ -1,29 +1,17 @@
 // Stimuli: "xle NCV́ xi eve", low tone on the nasal and high tone on the vowel.
 // 38 items: 19 nasal + consonant combinations, each with a and with ɔ. The
-// nasal is written n, m or ŋ. Three fixed orders of the same 38 items, one per
-// block (from "Nasal + Root Pilot - Recording Sheet.docx"). Every participant
-// gets the same orders.
-const VERSION = "pilot-4";
+// nasal is written n, m or ŋ (items from "Nasal + Root Pilot - Recording
+// Sheet.docx"). Each participant reads all 38 items three times, once per
+// block, in a new random order for every block and every participant.
+const VERSION = "pilot-5";
 
-const ORDERS = [
-  [
-    "nla", "ngbɔ", "mbɔ", "nkɔ", "ŋga", "mgbɔ", "nka", "nbɔ", "nlɔ", "mpa",
-    "mgba", "nga", "ngba", "ndɔ", "nba", "nsɔ", "mba", "ŋgɔ", "ŋkpa", "ŋgba",
-    "mkpɔ", "mpɔ", "nfɔ", "ŋkpɔ", "ŋka", "mkpa", "ŋkɔ", "nkpa", "ngɔ", "nfa",
-    "ntɔ", "ŋgbɔ", "nda", "nta", "npa", "nkpɔ", "npɔ", "nsa"
-  ],
-  [
-    "nfɔ", "mpɔ", "ngbɔ", "nkpa", "ŋgɔ", "ŋkpa", "mpa", "ngba", "nsɔ", "nta",
-    "nbɔ", "mgbɔ", "mba", "ŋkpɔ", "ŋgba", "nsa", "mgba", "ŋka", "nga", "ndɔ",
-    "mbɔ", "nda", "nfa", "nkɔ", "ntɔ", "mkpɔ", "ŋga", "ŋgbɔ", "ŋkɔ", "nla",
-    "nkpɔ", "npa", "nka", "ngɔ", "mkpa", "nba", "npɔ", "nlɔ"
-  ],
-  [
-    "nlɔ", "ŋgbɔ", "mpɔ", "ŋkpɔ", "nba", "nda", "ŋka", "nga", "nsa", "ŋga",
-    "nkpɔ", "npa", "mba", "ndɔ", "ngbɔ", "nla", "mpa", "mbɔ", "mgba", "nta",
-    "ŋkpa", "ŋgɔ", "nsɔ", "npɔ", "mkpɔ", "nbɔ", "mgbɔ", "nka", "ngba", "nfɔ",
-    "mkpa", "ŋkɔ", "ŋgba", "ngɔ", "nkɔ", "nkpa", "ntɔ", "nfa"
-  ]
+const ITEMS = [
+  "npa", "npɔ", "nba", "nbɔ", "mpa", "mpɔ", "mba", "mbɔ",          // labials
+  "nta", "ntɔ", "nda", "ndɔ",                                        // alveolars
+  "nka", "nkɔ", "nga", "ngɔ", "ŋka", "ŋkɔ", "ŋga", "ŋgɔ",          // velars
+  "nkpa", "nkpɔ", "ngba", "ngbɔ", "mkpa", "mkpɔ", "mgba", "mgbɔ",
+  "ŋkpa", "ŋkpɔ", "ŋgba", "ŋgbɔ",                                    // labial-velars (test)
+  "nsa", "nsɔ", "nla", "nlɔ", "nfa", "nfɔ"                           // fillers
 ];
 
 const ROLES = { kp: "test", gb: "test", p: "labial_control", b: "labial_control",
@@ -83,13 +71,74 @@ function makeItem(raw) {
   };
 }
 
+// ---------------------------------------------------------------- orders
+// A small seeded random generator, so any participant's order can be rebuilt
+// from the seed saved with their data (or tried with ?seed=12345).
+function mulberry32(seed) {
+  return function () {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const ORDER_SEED = (() => {
+  const given = new URLSearchParams(window.location.search).get("seed");
+  if (given && /^\d+$/.test(given)) return Number(given) >>> 0;
+  return crypto.getRandomValues(new Uint32Array(1))[0];
+})();
+
+// Rules for every order: the same consonant never comes twice in a row, and
+// two test items (kp, gb) never come back to back. This holds across the
+// break between blocks as well.
+function fits(prev, next) {
+  if (!prev) return true;
+  if (prev.consonant === next.consonant) return false;
+  if (prev.role === "test" && next.role === "test") return false;
+  return true;
+}
+
+function makeOrder(items, prev, rand) {
+  for (let attempt = 0; attempt < 1000; attempt++) {
+    const left = items.slice(), out = [];
+    let last = prev;
+    while (left.length) {
+      const ok = left.filter((it) => fits(last, it));
+      if (!ok.length) break;
+      // Place the remaining test items first when they would otherwise run out
+      // of spaces between non-test items.
+      const tests = left.filter((it) => it.role === "test").length;
+      const others = left.length - tests;
+      let pool = ok;
+      if (tests > others) { const t = ok.filter((it) => it.role === "test"); if (t.length) pool = t; }
+      const pick = pool[Math.floor(rand() * pool.length)];
+      left.splice(left.indexOf(pick), 1);
+      out.push(pick);
+      last = pick;
+    }
+    if (out.length === items.length) return out;
+  }
+  throw new Error("Could not build an order");
+}
+
+const BLOCKS = 3;
 const TRIALS = [];
-ORDERS.forEach((order, b) => order.forEach((raw, t) => TRIALS.push(Object.assign(makeItem(raw), {
-  block: b + 1,
-  position: t + 1,
-  order: TRIALS.length + 1,
-  trial_id: `B${b + 1}_T${String(t + 1).padStart(2, "0")}`
-}))));
+(() => {
+  const rand = mulberry32(ORDER_SEED);
+  const items = ITEMS.map(makeItem);
+  let prev = null;
+  for (let b = 1; b <= BLOCKS; b++) {
+    makeOrder(items, prev, rand).forEach((it, t) => TRIALS.push(Object.assign({}, it, {
+      block: b,
+      position: t + 1,
+      order: TRIALS.length + 1,
+      trial_id: `B${b}_T${String(t + 1).padStart(2, "0")}`,
+      order_seed: ORDER_SEED
+    })));
+    prev = TRIALS[TRIALS.length - 1];
+  }
+})();
 
 // The sound check and the two practice sentences are never saved.
 const CHECK_ITEM = makeItem("nsa");
