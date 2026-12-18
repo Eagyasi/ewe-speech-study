@@ -657,7 +657,7 @@
     TRIALS.forEach((t, i) => {
       if (i === 0 || TRIALS[i - 1].block !== t.block) {
         if (i > 0) timeline.push(partData(t.block - 1));
-        const rest = i > 0 ? fill(TEXT.rest_html, { done: i, total: TOTAL }) : "";
+        const rest = i > 0 ? fill(TEXT.rest_html, { done: t.block - 1 }) : "";
         timeline.push(button(rest + fill(TEXT.block_html, { part: t.block }), TEXT.block_button));
       }
       timeline.push(recordTrial(t));
