@@ -61,6 +61,7 @@ const TEXT = {
   instructions_html:
     "<p>A sentence will appear on the screen.</p>" +
     "<p>Read it aloud once, in your normal voice.</p>" +
+    "<p>Each sentence contains a word that may be unfamiliar to you. Many of these words were made up for this study. Do not worry about what they mean. Just say each one the way that feels natural to you. There are no right or wrong answers.</p>" +
     "<p><b>Do not pause between words.</b></p>" +
     "<p>If you pause or make a mistake, tap <b>Read it again</b>.</p>" +
     "<p><b>Please tap Done after each reading.</b></p>",
