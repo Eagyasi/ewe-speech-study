@@ -66,6 +66,7 @@ Your own finished runs on the live link use up a number, so use the test link fo
     - `consonant_ipa` (k͡p, ɡ͡b, ɡ …), `vowel_ipa`, `tone` (L.H).
   - What each speaker actually produced is not known to the app; it is coded afterwards from the recordings.
   - Features: `nasal_place`, `consonant_place` (labial, alveolar, velar, labial-velar, labiodental), `consonant_voicing`, `consonant_manner` (stop, fricative, lateral), `nasal_match` (yes = same place; partial = m or ŋ before kp/gb, or m before f; no).
+  - Real words: `real_word` (yes for ŋgɔ and ŋkɔ, otherwise no) and `real_word_form` (the real Ewe word with the same consonant and vowel: ŋgɔ for ŋgɔ and ngɔ, ŋkɔ for ŋkɔ and nkɔ, ŋdɔ for ndɔ, ŋtɔ for ntɔ; empty for the rest). All four real words have a velar nasal, including before d and t.
   - Design: `role` (test, labial_control, alveolar_control, velar_control, filler), `block`, `position`, `trial_id` (part and position in that participant's order), `order_seed`.
 
 ## Files

@@ -42,6 +42,10 @@ const CONSONANTS = {
 };
 // The nasal with the place of the following consonant.
 const HOMORGANIC = { labial: "m", alveolar: "n", velar: "ŋ", "labial-velar": "ŋ\u0361m", labiodental: "\u0271" };
+// Real Ewe words (from the researcher), all with a velar nasal. ŋgɔ and ŋkɔ are
+// in the list as spelled. ngɔ, nkɔ, ndɔ and ntɔ differ from a real word only in
+// the nasal letter, so a speaker may say the real word instead.
+const REAL_WORDS = ["ŋgɔ", "ŋkɔ", "ŋdɔ", "ŋtɔ"];
 const VOWELS = { a: "a", "ɔ": "ɔ" };
 
 // Does the written nasal share the place of the consonant? Before kp/gb,
@@ -67,6 +71,8 @@ function makeItem(raw) {
     nasal_place: N.place, consonant_place: C.place,
     consonant_voicing: C.voicing, consonant_manner: C.manner,
     nasal_match: nasalMatch(N.place, C.place),
+    real_word: REAL_WORDS.includes(raw) ? "yes" : "no",
+    real_word_form: REAL_WORDS.find((w) => w.slice(1) === consonant + vowel) || "",
     role: ROLES[consonant] || "filler", sentence: `xle ${display} xi eve`
   };
 }
