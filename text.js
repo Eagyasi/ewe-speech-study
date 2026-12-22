@@ -11,7 +11,7 @@ const TEXT = {
     "<b>Principal Investigator:</b> Anne Pycha, Ph.D., Department of Linguistics, UWM<br>" +
     "<b>Researcher:</b> Emmanuel Appiah Gyasi, Department of Linguistics, UWM, eagyasi@uwm.edu</p>" +
     "<h3>What you will do</h3>" +
-    "<p>You will answer two short questions about yourself (sex and age range). Then you will read short Ewe sentences aloud while your voice is recorded through your device's microphone. Please sit in a quiet place. The session takes about 30 minutes, and you may rest between parts.</p>" +
+    "<p>You will answer two short questions about yourself (sex and age range). Then you will read short Ewe sentences aloud while your voice is recorded through your device's microphone. Please sit in a quiet place. The session takes about 15 to 20 minutes, and you may rest between parts.</p>" +
     "<p>Your participation is completely voluntary. You do not have to take part if you do not want to.</p>" +
     "<h3>Risks</h3>" +
     "<p>Some possible risks are boredom and fatigue, as in ordinary daily activities. There are no other known risks.</p>" +
