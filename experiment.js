@@ -30,6 +30,18 @@
   const leaveWarning = (e) => { e.preventDefault(); e.returnValue = ""; };
   const round3 = (x) => Math.round(x * 1000) / 1000;
 
+  // Links opened inside Facebook, Messenger, Instagram and similar apps use the
+  // app's own small browser. The study asks those people to open the link in
+  // Safari or Chrome. Returns the app's name, or "" for a normal browser.
+  function inAppBrowser(ua) {
+    if (/Messenger|MESSENGER|Orca-Android/.test(ua)) return "messenger";
+    if (/Instagram/.test(ua)) return "instagram";
+    if (/FBAN|FBAV|FB_IAB|FBIOS/.test(ua)) return "facebook";
+    if (/; wv\)/.test(ua) || (/iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua))) return "other_app";
+    return "";
+  }
+  const IN_APP = inAppBrowser(navigator.userAgent);
+
   // -------------------------------------------------------------- uploads
   // Recordings are sent in the background, one at a time, so a slow
   // connection never holds the participant up. Failed files are retried at the end.
@@ -68,7 +80,9 @@
     running = true;
     while (queue.length) {
       const job = queue.shift();
-      if (await trySend(job)) { sent++; if (job.kind === "audio") sentAudio++; } else failed.push(job);
+      if (await trySend(job)) { sent++; if (job.kind === "audio") sentAudio++; }
+      else if (job.optional) queued--;      // progress notes are never worth holding anyone up
+      else failed.push(job);
     }
     running = false;
     waiting.splice(0).forEach((resolve) => resolve());
@@ -563,11 +577,37 @@
           os: device.os,
           mobile: device.mobile,
           mic_type: mic.info.mic_type,
-          recording_sample_rate: mic.info.recording_sample_rate
+          recording_sample_rate: mic.info.recording_sample_rate,
+          in_app: IN_APP
         })
       });
     }
   };
+
+  // Progress notes: one small file for each step finished before the first real
+  // recording, so an unfinished session shows where the person stopped.
+  // They are optional: if one cannot be sent it is dropped.
+  const markStep = (number, step) => ({
+    type: jsPsychCallFunction,
+    func: () => {
+      if (TEST_MODE) return;
+      enqueue({
+        kind: "csv",
+        optional: true,
+        filename: `STEP_${session}_${number}_${step}.csv`,
+        data: toCsv({
+          trial_type: "step-record",
+          session: session,
+          step: number,
+          finished: step,
+          time: new Date().toISOString(),
+          seconds_since_start: Math.round((Date.now() - Date.parse(started)) / 1000),
+          sound_check_tries: checkTries,
+          in_app: IN_APP
+        })
+      });
+    }
+  });
 
   // A copy of the trial data after each part, in case someone stops early.
   const partData = (part) => ({
@@ -631,6 +671,29 @@
   // ------------------------------------------------------------- timeline
   const timeline = [];
 
+  // Shown first, and only inside an app's own browser. Nothing is saved here.
+  if (IN_APP) {
+    const query = new URLSearchParams(window.location.search);
+    query.delete("fbclid");
+    const link = window.location.origin + window.location.pathname + (query.toString() ? "?" + query.toString() : "");
+    timeline.push(button(fill(TEXT.in_app_html, { link: link.replace(/&/g, "&amp;").replace(/"/g, "&quot;") }), TEXT.in_app_continue, {
+      button_html: (choice) => `<button type="button" class="again">${choice}</button>`,
+      on_load: () => {
+        const copy = document.getElementById("copy-link");
+        const box = document.getElementById("study-link");
+        copy.addEventListener("click", async () => {
+          let ok = false;
+          try { await navigator.clipboard.writeText(link); ok = true; }
+          catch (e) {
+            box.focus(); box.setSelectionRange(0, link.length);
+            try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+          }
+          copy.textContent = ok ? TEXT.in_app_copied : TEXT.in_app_copy_failed;
+        });
+      }
+    }));
+  }
+
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.AudioWorkletNode) {
     timeline.push({ type: jsPsychHtmlButtonResponse, stimulus: TEXT.unsupported_html, choices: [] });
   } else {
@@ -639,7 +702,7 @@
     }));
     timeline.push({
       type: jsPsychCallFunction,
-      func: () => jsPsych.data.addProperties({ session: session, started: started, version: VERSION, test_mode: TEST_MODE })
+      func: () => jsPsych.data.addProperties({ session: session, started: started, version: VERSION, test_mode: TEST_MODE, in_app: IN_APP })
     });
     if (CONFIG.ASK_ABOUT) timeline.push(aboutForm);
     timeline.push({
@@ -649,10 +712,13 @@
     timeline.push(micLoop);
     timeline.push(markStart);
     timeline.push(button(TEXT.instructions_html, TEXT.instructions_button));
+    timeline.push(markStep(1, "instructions"));
     timeline.push(interruptScreen);
     timeline.push(soundCheck);
+    timeline.push(markStep(2, "sound_check"));
     timeline.push(button(TEXT.practice_intro_html, TEXT.practice_button));
     PRACTICE_ITEMS.forEach((item) => { timeline.push(interruptScreen); timeline.push(practiceTrial(item)); });
+    timeline.push(markStep(3, "practice"));
 
     // Each part starts with its own screen. From Part 2 on, that screen is
     // also the rest between parts.

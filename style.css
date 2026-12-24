@@ -29,3 +29,6 @@ input[type="text"] { font-size: 22px; padding: 8px; }
 .consent h3 { font-size: 1.05em; margin: 1.2em 0 0.3em; }
 .consent p { margin: 0.4em 0 0.8em; line-height: 1.45; }
 .consent .note { text-align: center; }
+
+/* Shown when the link is opened inside Facebook, Messenger, etc. */
+.study-link { font-size: 16px; padding: 10px; width: 100%; max-width: 420px; box-sizing: border-box; text-align: center; border: 1px solid #bbb; border-radius: 8px; }

@@ -11,6 +11,8 @@ Online recording task built with jsPsych, using the same interface as the Gurune
 
 ## Flow
 
+If the link is opened inside another app (Facebook, Messenger, Instagram and similar), a page first asks the person to open it in Safari or Chrome and offers a Copy button. They can still choose to continue. Nothing is saved on that page.
+
 1. Consent. This is the UWM IRB consent form (`Consent form_REV2.docx`), simplified for an online study, with no payment or extra credit.
 2. Sex and age range.
 3. Browser check.
@@ -37,7 +39,8 @@ Recordings go to the researcher's Google Drive through DataPipe (pipe.jspsych.or
 
 Files per participant (the 8-character session code links them):
 
-- `START_<session>.csv`: someone agreed to the consent and started.
+- `START_<session>.csv`: someone agreed to the consent and turned on the microphone. `in_app` names the app if the link was opened inside one (facebook, messenger, instagram, other_app); empty means a normal browser.
+- `STEP_<session>_1_instructions.csv`, `STEP_<session>_2_sound_check.csv`, `STEP_<session>_3_practice.csv`: saved as the participant finishes each of these steps, with the time and the number of sound-check tries. For an unfinished session with no recordings, the last file shows where the person stopped (for example, 1 but no 2 = stopped at the sound check). If one of these small files cannot be sent it is skipped.
 - `<session>_<order>_<trial>_<item>.wav`: one file per sentence, for example `7p36xg45_002_B1_T02_ngO.wav`. Practice and the sound check are not saved.
 - `<session>_data_part1.csv`, `_part2.csv`: the trial log after each part, in case someone stops early.
 - `<session>_data.csv`: the full trial log.

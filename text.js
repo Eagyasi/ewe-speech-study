@@ -32,6 +32,19 @@ const TEXT = {
   consent_button: "I Agree",
   test_note: "<p class='bad'>Test mode: nothing is uploaded and no participant number is used.</p>",
 
+  // Shown first when the link is opened inside Facebook, Messenger, etc.
+  in_app_html:
+    "<h2>Please open this page in Safari or Chrome</h2>" +
+    "<p>You opened the link inside another app. The recording may not work well here.</p>" +
+    "<p>Tap the menu (<b>⋯</b> or <b>⋮</b>) at the edge of the screen and choose <b>Open in browser</b>.</p>" +
+    "<p>Or copy the link and paste it into Safari or Chrome:</p>" +
+    "<p><input class='study-link' id='study-link' readonly value=\"{link}\"></p>" +
+    "<p><button type='button' class='jspsych-btn' id='copy-link'>Copy the link</button></p>" +
+    "<p class='note'>If you cannot open it in another browser, you can continue here.</p>",
+  in_app_copied: "Copied. Now paste it into Safari or Chrome",
+  in_app_copy_failed: "Press and hold the link above to copy it",
+  in_app_continue: "Continue here",
+
   number_wait: "One moment…",
 
   about_html: "<p>Two short questions about you.</p>",
